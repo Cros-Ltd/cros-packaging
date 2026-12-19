@@ -26,7 +26,7 @@
 # value for a local-only template (same machine the distfile lives on).
 pkgname=cros
 version=160.0.8177.0
-revision=4
+revision=5
 archs="x86_64*"
 homepage="file:///home/gusmunix/Developer/Cros/Repos/cros-packaging"
 depends="NetworkManager pipewire wireplumber elogind dbus xdg-desktop-portal xdg-desktop-portal-gtk xwayland-satellite xdg-utils nss libseat libinput polkit python3 python3-dbus python3-gobject mesa mesa-dri libgbm dejavu-fonts-ttf xrdb"
@@ -34,7 +34,7 @@ short_desc="Cros desktop shell: Chromium Ash as a Wayland session"
 maintainer="Cros Contributors <cros@localhost>"
 license="BSD-3-Clause"
 distfiles="file:///home/gusmunix/Developer/Cros/Build/dist/cros-${version}-glibc-x86_64.tar.zst"
-checksum="0a5130b44fd1d696321a641abfa6c888d5cb1ea5c18c915adc8eae64140d8001"
+checksum="54b29067dc96120ba196ba3998f89bd96a29f9b444e2f6e8f94470719e042ae8"
 conf_files="/etc/cros/features.conf /etc/pam.d/cros /etc/pam.d/cros-lock"
 make_dirs="
  /var/log/cros-host-bridge 0755 root root
