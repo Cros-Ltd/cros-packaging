@@ -2,7 +2,7 @@
 
 `srcpkgs/cros/` é um template xbps-src local (não vai para o upstream):
 reempacota o tarball glibc (`tarball/make-tarball.sh glibc`) num
-`cros-160.0.8177.0_1.x86_64.xbps` com serviços runit.
+`cros-160.0.8177.0_2.x86_64.xbps` com serviços runit.
 
 ## Build (dentro do container `cros-void`)
 
