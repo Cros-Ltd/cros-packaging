@@ -1,0 +1,62 @@
+# Template file for 'cros' — LOCAL template, not for upstream void-packages.
+#
+# -bin style: the distfile is the Cros release tarball built by
+# tarball/make-tarball.sh (prebuilt Chromium plus the meson-installed
+# helpers and session trees). The file:// URL below documents where the
+# tarball lives, but the fetch phase cannot see it there (it runs where
+# /home is not visible), so pre-seed it before building:
+#   mkdir -p hostdir/sources/cros-<version>
+#   cp Build/dist/cros-<version>-glibc-x86_64.tar.zst hostdir/sources/cros-<version>/
+# A pre-seeded file whose sha256 matches `checksum` is used as-is.
+# After rebuilding the tarball, refresh `checksum` with the new
+# `sha256sum`, re-seed, and re-run `./xbps-src pkg cros`.
+#
+# Runit services come from files/ (byte-identical copies of the
+# cros-helpers runit/ system dirs — the six with a log/ subdir) and are
+# installed with vsv; enabling stays a manual `ln -s` on the target
+# (see cros-docs install/void.md). The tarball copy under
+# usr/share/cros/services/runit/ exists only for install.sh, so
+# do_install drops it here in favour of the vsv-owned /etc/sv dirs.
+#
+# License files already ship in the tarball under
+# usr/share/licenses/cros-{shell,helpers,session}/ (LICENSE plus NOTICE
+# plus chromium-credits.html), so no vlicense call is needed.
+#
+# homepage is mandatory to xbps-src; this file:// URL is the honest
+# value for a local-only template (same machine the distfile lives on).
+pkgname=cros
+version=160.0.8177.0
+revision=1
+archs="x86_64*"
+homepage="file:///home/gusmunix/Developer/Cros/Repos/cros-packaging"
+depends="NetworkManager pipewire wireplumber elogind dbus xdg-desktop-portal xdg-desktop-portal-gtk xwayland-satellite xdg-utils nss libseat polkit python3 python3-dbus python3-gobject mesa mesa-dri dejavu-fonts-ttf xrdb"
+short_desc="Cros desktop shell: Chromium Ash as a Wayland session"
+maintainer="Cros Contributors <cros@localhost>"
+license="BSD-3-Clause"
+distfiles="file:///home/gusmunix/Developer/Cros/Build/dist/cros-${version}-glibc-x86_64.tar.zst"
+checksum="6e10b316e004b6b712d32b5b5a25a2bb751d00f5c172ed0155404b11c1f55d3a"
+conf_files="/etc/cros/features.conf /etc/pam.d/cros /etc/pam.d/cros-lock"
+make_dirs="
+ /var/log/cros-host-bridge 0755 root root
+ /var/log/cros-powerd 0755 root root
+ /var/log/cros-session-manager 0755 root root
+ /var/log/cros-shill-nm-adapter 0755 root root
+ /var/log/cros-shim-spaced 0755 root root
+ /var/log/cros-shim-timedate 0755 root root"
+nostrip=yes
+
+do_install() {
+	vcopy usr /
+	vcopy etc /
+	# xbps-src extracts as a user, which drops the sandbox setuid bit;
+	# restore it (the file is already recorded; only the mode changes).
+	chmod 4755 "${DESTDIR}/usr/lib/cros-shell/chrome_sandbox"
+	rm -rf "${DESTDIR}/usr/share/cros/services/runit"
+
+	vsv cros-host-bridge
+	vsv cros-powerd
+	vsv cros-session-manager
+	vsv cros-shill-nm-adapter
+	vsv cros-shim-spaced
+	vsv cros-shim-timedate
+}
