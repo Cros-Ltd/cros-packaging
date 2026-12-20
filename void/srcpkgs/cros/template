@@ -1,15 +1,18 @@
 # Template file for 'cros' — LOCAL template, not for upstream void-packages.
 #
-# -bin style: the distfile is the Cros release tarball built by
-# tarball/make-tarball.sh (prebuilt Chromium plus the meson-installed
-# helpers and session trees). The file:// URL below documents where the
-# tarball lives, but the fetch phase cannot see it there (it runs where
-# /home is not visible), so pre-seed it before building:
+# -bin style: the distfile is the published Cros release tarball
+# (prebuilt Chromium plus the meson-installed helpers and session
+# trees), fetched from the GitHub release URL below; `checksum` is
+# pinned to that tarball's sha256.
+#
+# LOCAL-BUILD OVERRIDE: to package a locally rebuilt tarball instead
+# of the published one, build it with tarball/make-tarball.sh, refresh
+# `checksum` with the new `sha256sum`, then pre-seed the distfile
+# (a pre-seeded file whose sha256 matches `checksum` is used as-is,
+# and the fetch phase never needs to see your home directory):
 #   mkdir -p hostdir/sources/cros-<version>
-#   cp Build/dist/cros-<version>-glibc-x86_64.tar.zst hostdir/sources/cros-<version>/
-# A pre-seeded file whose sha256 matches `checksum` is used as-is.
-# After rebuilding the tarball, refresh `checksum` with the new
-# `sha256sum`, re-seed, and re-run `./xbps-src pkg cros`.
+#   cp <your-tarball> hostdir/sources/cros-<version>/cros-<version>-glibc-x86_64.tar.zst
+#   ./xbps-src pkg cros
 #
 # Runit services come from files/ (byte-identical copies of the
 # cros-helpers runit/ system dirs — the six with a log/ subdir) and are
@@ -22,19 +25,17 @@
 # usr/share/licenses/cros-{shell,helpers,session}/ (LICENSE plus NOTICE
 # plus chromium-credits.html), so no vlicense call is needed.
 #
-# homepage is mandatory to xbps-src; this file:// URL is the honest
-# value for a local-only template (same machine the distfile lives on).
 pkgname=cros
 version=160.0.8177.0
-revision=5
+revision=8
 archs="x86_64*"
-homepage="file:///home/gusmunix/Developer/Cros/Repos/cros-packaging"
-depends="NetworkManager pipewire wireplumber elogind dbus xdg-desktop-portal xdg-desktop-portal-gtk xwayland-satellite xdg-utils nss libseat libinput polkit python3 python3-dbus python3-gobject mesa mesa-dri libgbm dejavu-fonts-ttf xrdb"
+homepage="https://github.com/Cros-Ltd/cros-packaging"
+depends="NetworkManager pipewire wireplumber elogind dbus xdg-desktop-portal xdg-desktop-portal-gtk xwayland-satellite xdg-utils nss libseat libinput polkit python3 python3-dbus python3-gobject mesa mesa-dri libgbm alsa-lib dejavu-fonts-ttf xrdb"
 short_desc="Cros desktop shell: Chromium Ash as a Wayland session"
-maintainer="Cros Contributors <cros@localhost>"
+maintainer="Cros-Ltd contributors"
 license="BSD-3-Clause"
-distfiles="file:///home/gusmunix/Developer/Cros/Build/dist/cros-${version}-glibc-x86_64.tar.zst"
-checksum="54b29067dc96120ba196ba3998f89bd96a29f9b444e2f6e8f94470719e042ae8"
+distfiles="https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-${version}-glibc-x86_64.tar.zst"
+checksum="536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347"
 conf_files="/etc/cros/features.conf /etc/pam.d/cros /etc/pam.d/cros-lock"
 make_dirs="
  /var/log/cros-host-bridge 0755 root root

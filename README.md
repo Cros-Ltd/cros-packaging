@@ -1,17 +1,22 @@
 # cros-packaging
 
-Receitas de empacotamento do Cros a partir das árvores de `cros-shell`,
-`cros-helpers` e `cros-session`.
+Packaging recipes that turn the `cros-shell`, `cros-helpers`, and
+`cros-session` trees into distributable artifacts:
 
-- `tarball/`: `make-tarball.sh glibc` gera o tarball release
-  (`cros-<ver>-glibc-x86_64.tar.zst`) com `install.sh`/`uninstall.sh`
-  (prefixo `/usr`, idempotentes, `--enable-services` no Void).
-- `void/`: template xbps-src local (`srcpkgs/cros/`) para o piloto
-  Bluebird — reempacota o tarball; ver `void/README.md`.
+- `tarball/` — `make-tarball.sh glibc` produces
+  `cros-<ver>-glibc-x86_64.tar.zst` with idempotent
+  `install.sh`/`uninstall.sh` (any glibc distro).
+- `void/` — xbps-src template; its `distfiles` points at the published
+  GitHub release tarball (see the template header for the local-build
+  override).
 
-Por vir (fora do MVP): apk/cports, flake Nix, moss, PKGBUILD, .deb.
+**Status: alpha.** Releases are snapshots of the frozen pin
+`160.0.8177.0`; see the
+[roadmap](https://github.com/Cros-Ltd/cros-docs/blob/main/ROADMAP.md) and
+[release notes](https://github.com/Cros-Ltd/cros-docs/blob/main/releases/v0.1.0-alpha.md).
 
-Documentação geral: repositório `cros-docs` (`../cros-docs`).
+- Install: [cros-docs install guides](https://github.com/Cros-Ltd/cros-docs/blob/main/install/sistema-minimo.md)
+- Contribute: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-> Aviso: o MVP congela o Chromium no pin de origem
-> (`160.0.8177.0`), sem fixes de segurança automáticos do upstream.
+Packaging of code based in part on AuraDE (https://github.com/Cam396/aurade)
+and neo-lacros by Shadichy (BSD-3-Clause); see `NOTICE`.
