@@ -3,10 +3,10 @@
 `cros-packaging` builds the distributable Cros artifacts from the
 `cros-shell`, `cros-helpers`, and `cros-session` trees:
 
-- `tarball/` — `make-tarball.sh glibc` produces
+- `tarball/`: `make-tarball.sh glibc` produces
   `cros-<ver>-glibc-x86_64.tar.zst` with `install.sh`/`uninstall.sh`
   (prefix `/`, idempotent, manifest-based removal).
-- `void/` — the xbps-src template that repackages the tarball for Void
+- `void/`: the xbps-src template that repackages the tarball for Void
   Linux (the pilot distro).
 
 General rules (commit style, DCO, gates, ground rules) are at the bottom of
@@ -87,7 +87,7 @@ Cros keeps upstream attribution visible and product naming clean:
   logind/elogind, NetworkManager, PipeWire, PAM `include login`). Distro
   specifics only when unavoidable, documented in cros-docs.
 - Session/container tests must use a private runtime dir
-  (`cros-nested` default) with their own PipeWire — never touch the host
+  (`cros-nested` default) with their own PipeWire. Never touch the host
   `/run/user/1000` audio stack.
 - Never commit secrets, tokens, passwords, private IPs, personal hostnames,
   or personal home paths.
