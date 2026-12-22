@@ -1,0 +1,15 @@
+#!/bin/sh
+# cros-bin postinst. Units are installed disabled (helpers run as
+# session children by default); never enable anything here.
+set -e
+case "$1" in
+  configure)
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1; then
+      update-desktop-database -q >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+exit 0

@@ -1,0 +1,13 @@
+pkgbase = cros-git
+	pkgdesc = Cros desktop shell built from source (stub: heavy Chromium build, see README)
+	pkgver = 160.0.8177.0
+	pkgrel = 1
+	url = https://github.com/Cros-Ltd/cros-packaging
+	arch = x86_64
+	license = BSD-3-Clause
+	provides = cros=160.0.8177.0
+	conflicts = cros
+	conflicts = cros-bin
+	options = !strip
+
+pkgname = cros-git

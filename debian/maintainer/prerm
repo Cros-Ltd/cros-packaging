@@ -1,0 +1,5 @@
+#!/bin/sh
+# cros-bin prerm: no stop logic; units are disabled by default and
+# the session does not require them to be stopped on removal.
+set -e
+exit 0

@@ -1,0 +1,32 @@
+# shellcheck shell=bash
+# cros-bin scriptlet. The package installs its systemd units but
+# never enables them: helpers run as session children by default
+# (CROS_HELPERS=auto in /etc/cros/features.conf covers either mode).
+# Enabling is a manual, reversible step; see arch/README.md.
+
+post_install() {
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+  fi
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q || true
+  fi
+  echo "cros-bin: pick the Cros session in your display manager, or run: cros-session"
+  echo "cros-bin: systemd helpers are installed but disabled; see arch/README.md to enable them."
+}
+
+post_upgrade() {
+  post_install
+}
+
+pre_remove() {
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+  fi
+}
+
+post_remove() {
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q || true
+  fi
+}

@@ -1,0 +1,39 @@
+# Maintainer: Cros-Ltd contributors
+#
+# cros-git: STUB. Building Cros from source is heavy (a full Chromium
+# build: many hours and tens of gigabytes) and is not wired up here.
+# This PKGBUILD exists so the name is reserved next to cros-bin and
+# so nobody mistakes cros-bin for a source build. build() fails on
+# purpose with pointers; nothing is installed by this stub.
+#
+# To build from source today, follow cros-docs build-process.md
+# (cros-shell pins/chromium.version + SERIES, then
+# tarball/make-tarball.sh). A real cros-git recipe, if one is ever
+# written, replaces this stub wholesale.
+
+pkgname=cros-git
+pkgver=160.0.8177.0
+pkgrel=1
+pkgdesc="Cros desktop shell built from source (stub: heavy Chromium build, see README)"
+arch=('x86_64')
+url="https://github.com/Cros-Ltd/cros-packaging"
+license=('BSD-3-Clause')
+provides=("cros=$pkgver")
+conflicts=('cros' 'cros-bin')
+options=('!strip')
+
+build() {
+  echo "cros-git: this is a stub; building Cros from source means a full" >&2
+  echo "cros-git: Chromium build (many hours, tens of GB). See" >&2
+  echo "cros-git: https://github.com/Cros-Ltd/cros-docs/blob/main/build-process.md" >&2
+  echo "cros-git: and arch/README.md in cros-packaging. For a ready binary," >&2
+  echo "cros-git: install cros-bin instead." >&2
+  return 1
+}
+
+package() {
+  # Unreachable while build() fails on purpose; keeps the PKGBUILD
+  # structurally valid for makepkg --printsrcinfo and namcap.
+  echo "cros-git: this is a stub; see build() and ../README.md" >&2
+  return 1
+}

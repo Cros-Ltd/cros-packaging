@@ -1,0 +1,87 @@
+# Maintainer: Cros-Ltd contributors
+#
+# cros-bin: repackages the published Cros release tarball (prebuilt
+# Chromium Ash plus the meson-installed helpers and session trees) as
+# an Arch package. Nothing is compiled here.
+#
+# The systemd unit files next to this PKGBUILD are byte-identical
+# copies of cros-helpers/systemd/ (system units in *.service at the
+# top level are the six system services; cros-desktop-bridge.service
+# and xdg-desktop-portal-cros.service are user units). They are
+# installed but never enabled by the package; see arch/README.md.
+# The user target usr/lib/systemd/user/cros-session.target ships
+# inside the tarball itself.
+#
+# Local builds without network: pre-place the tarball in $SRCDIR
+# (makepkg skips the download when the file is already there) or
+# point source[0] at a file:// URL and refresh sha256sums.
+
+pkgname=cros-bin
+pkgver=160.0.8177.0
+pkgrel=1
+pkgdesc="Cros desktop shell: Chromium Ash as a Wayland session (prebuilt tarball)"
+arch=('x86_64')
+url="https://github.com/Cros-Ltd/cros-packaging"
+license=('BSD-3-Clause')
+# Runtime list proven on Arch (see cros-docs install/arch.md).
+# alsa-lib is mandatory: without libasound.so.2, chrome dies on load.
+# mesa provides libgbm.so on Arch (there is no libgbm package).
+# seatd provides libseat.so; login1 comes from systemd over D-Bus.
+depends=('alsa-lib' 'dbus' 'gtk3' 'gtk4' 'libinput' 'mesa' 'networkmanager'
+         'nss' 'pipewire' 'polkit' 'python-dbus' 'python-gobject'
+         'seatd' 'ttf-dejavu' 'wireplumber'
+         'xdg-desktop-portal' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
+         'xdg-utils' 'xorg-xwayland' 'xorg-xrdb' 'xwayland-satellite')
+optdepends=('weston: nested smoke test (headless compositor)'
+            'wayland-utils: nested smoke test (wayland-info)'
+            'elogind: login1/seat on setups without systemd-logind')
+provides=("cros=$pkgver")
+conflicts=('cros' 'cros-git')
+install=cros-bin.install
+backup=('etc/cros/features.conf' 'etc/pam.d/cros' 'etc/pam.d/cros-lock')
+options=('!strip' '!emptydirs')
+source=("https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-$pkgver-glibc-x86_64.tar.zst"
+        'cros-host-bridge.service'
+        'cros-powerd.service'
+        'cros-session-manager.service'
+        'cros-shill-nm-adapter.service'
+        'cros-shim-spaced.service'
+        'cros-shim-timedate.service'
+        'cros-desktop-bridge.service'
+        'xdg-desktop-portal-cros.service')
+sha256sums=('536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347'
+            'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  # The tarball extracts usr/ and etc/ at the top of $srcdir (plus
+  # install.sh/uninstall.sh/FILES/VERSION, which belong to the
+  # tarball installer and are not shipped in the package).
+  cp -a "$srcdir/usr" "$srcdir/etc" "$pkgdir/"
+
+  # xbps/makepkg extraction as a user drops the sandbox setuid bit.
+  chmod 4755 "$pkgdir/usr/lib/cros-shell/chrome_sandbox"
+
+  # The runit tree is Void's supervision source (the xbps package
+  # installs it under /etc/sv). On systemd distros the units below
+  # replace it; the inert copy stays out of the package.
+  rm -rf "$pkgdir/usr/share/cros/services/runit"
+
+  install -Dm644 "$srcdir/cros-host-bridge.service" \
+    "$pkgdir/usr/lib/systemd/system/cros-host-bridge.service"
+  install -Dm644 "$srcdir/cros-powerd.service" \
+    "$pkgdir/usr/lib/systemd/system/cros-powerd.service"
+  install -Dm644 "$srcdir/cros-session-manager.service" \
+    "$pkgdir/usr/lib/systemd/system/cros-session-manager.service"
+  install -Dm644 "$srcdir/cros-shill-nm-adapter.service" \
+    "$pkgdir/usr/lib/systemd/system/cros-shill-nm-adapter.service"
+  install -Dm644 "$srcdir/cros-shim-spaced.service" \
+    "$pkgdir/usr/lib/systemd/system/cros-shim-spaced.service"
+  install -Dm644 "$srcdir/cros-shim-timedate.service" \
+    "$pkgdir/usr/lib/systemd/system/cros-shim-timedate.service"
+  install -Dm644 "$srcdir/cros-desktop-bridge.service" \
+    "$pkgdir/usr/lib/systemd/user/cros-desktop-bridge.service"
+  install -Dm644 "$srcdir/xdg-desktop-portal-cros.service" \
+    "$pkgdir/usr/lib/systemd/user/xdg-desktop-portal-cros.service"
+  # usr/lib/systemd/user/cros-session.target and
+  # usr/share/wayland-sessions/cros.desktop arrive with the tarball.
+}
